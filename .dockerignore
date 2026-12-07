@@ -1,0 +1,16 @@
+.venv/
+.git/
+.gitignore
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.env
+.env.*
+Contexto.pdf
+Tarea_Mantenimiento_Predictivo_AI4I.pdf
+tests/
+README.md
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

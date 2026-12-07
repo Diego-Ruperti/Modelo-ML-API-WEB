@@ -1,0 +1,74 @@
+{
+  "model_name": "HistGradientBoosting_Poly",
+  "estimator": "HistGradientBoostingClassifier",
+  "target": "Machine failure",
+  "features": [
+    "Type",
+    "Air temperature [K]",
+    "Process temperature [K]",
+    "Rotational speed [rpm]",
+    "Torque [Nm]",
+    "Tool wear [min]"
+  ],
+  "excluded_columns": [
+    "UDI",
+    "Product ID",
+    "Machine failure",
+    "TWF",
+    "HDF",
+    "PWF",
+    "OSF",
+    "RNF"
+  ],
+  "dataset": {
+    "source": "AI4I 2020 Predictive Maintenance Dataset (UCI Machine Learning Repository, Matzka 2020)",
+    "synthetic": true,
+    "rows": 10000,
+    "failure_rate": 0.0339,
+    "train_rows": 8000,
+    "test_rows": 2000
+  },
+  "metrics_test": {
+    "accuracy": 0.989,
+    "precision_falla": 0.9107,
+    "recall_falla": 0.75,
+    "f1_falla": 0.8226,
+    "roc_auc": 0.9765,
+    "confusion_matrix": {
+      "tn": 1927,
+      "fp": 5,
+      "fn": 17,
+      "tp": 51
+    }
+  },
+  "baseline_comparison": {
+    "RandomForest_Baseline": {
+      "accuracy": 0.982,
+      "precision_falla": 0.9,
+      "recall_falla": 0.5294,
+      "f1_falla": 0.6667,
+      "roc_auc": 0.9596,
+      "confusion_matrix": {
+        "tn": 1928,
+        "fp": 4,
+        "fn": 32,
+        "tp": 36
+      }
+    },
+    "HistGradientBoosting_Poly": {
+      "accuracy": 0.989,
+      "precision_falla": 0.9107,
+      "recall_falla": 0.75,
+      "f1_falla": 0.8226,
+      "roc_auc": 0.9765,
+      "confusion_matrix": {
+        "tn": 1927,
+        "fp": 5,
+        "fn": 17,
+        "tp": 51
+      }
+    }
+  },
+  "sklearn_version": "1.9.1",
+  "trained_at_utc": "2026-12-07T23:16:58.344502+00:00"
+}

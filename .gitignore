@@ -1,0 +1,29 @@
+# Entornos virtuales
+.venv/
+venv/
+env/
+
+# Python cache y pruebas
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Secretos y variables de entorno
+.env
+.env.*
+*.pem
+*.key
+
+# Archivos de la consigna (mantener solo en local)
+Contexto.pdf
+Tarea_Mantenimiento_Predictivo_AI4I.pdf
+
+# Editor y sistema operativo
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.log

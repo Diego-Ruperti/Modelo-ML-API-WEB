@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mantenimiento Predictivo — AI4I 2020</title>
+  <style>
+    :root {
+      --bg: #0b1220;
+      --surface: #111a2e;
+      --surface-2: #17233c;
+      --border: #253456;
+      --text: #e6edf7;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #0ea5e9;
+      --ok: #10b981;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top right, #162447 0%, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 28px 20px 48px;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      padding: 22px 24px;
+      background: rgba(17, 26, 46, 0.9);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin-bottom: 24px;
+      backdrop-filter: blur(8px);
+    }
+
+    .title-group h1 {
+      margin: 0 0 4px;
+      font-size: 1.5rem;
+      letter-spacing: -0.02em;
+    }
+
+    .title-group p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--muted);
+    }
+    .dot.ok { background: var(--ok); box-shadow: 0 0 8px var(--ok); }
+    .dot.err { background: var(--danger); box-shadow: 0 0 8px var(--danger); }
+
+    .nav-link {
+      text-decoration: none;
+      color: var(--text);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .nav-link:hover {
+      border-color: var(--accent);
+      background: #1d2c4d;
+    }
+    .nav-link.primary {
+      background: var(--accent-2);
+      border-color: var(--accent);
+      color: #061322;
+    }
+    .nav-link.primary:hover {
+      background: var(--accent);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.95fr);
+      gap: 22px;
+      align-items: start;
+    }
+
+    @media (max-width: 900px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: rgba(17, 26, 46, 0.92);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px 24px;
+    }
+
+    .card h2 {
+      margin: 0 0 6px;
+      font-size: 1.15rem;
+    }
+
+    .card-sub {
+      margin: 0 0 18px;
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    .presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .preset-btn {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 11px;
+      font-size: 0.82rem;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .preset-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    @media (max-width: 560px) {
+      .form-grid { grid-template-columns: 1fr; }
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      background: var(--surface-2);
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+
+    .field.full { grid-column: 1 / -1; }
+
+    .field-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 4px 8px;
+    }
+
+    label {
+      font-size: 0.86rem;
+      font-weight: 600;
+    }
+
+    .hint {
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+
+    .field-top .hint {
+      white-space: nowrap;
+    }
+
+    input[type="number"], select {
+      width: 100%;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 0.95rem;
+      outline: none;
+    }
+    input[type="number"]:focus, select:focus {
+      border-color: var(--accent);
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .submit-btn {
+      margin-top: 18px;
+      width: 100%;
+      padding: 13px 18px;
+      border: 1px solid var(--accent-2);
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent-2), #2563eb);
+      color: #fff;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      print-color-adjust: exact;
+      -webkit-print-color-adjust: exact;
+      transition: transform 0.1s, opacity 0.15s;
+    }
+    .submit-btn:hover { opacity: 0.94; }
+    .submit-btn:active { transform: scale(0.99); }
+    .submit-btn:disabled { opacity: 0.6; cursor: wait; }
+
+    .result-box {
+      padding: 18px;
+      border-radius: 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+
+    .result-status {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .pill {
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.92rem;
+    }
+    .pill.ok { background: rgba(16, 185, 129, 0.18); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.45); }
+    .pill.warn { background: rgba(245, 158, 11, 0.18); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.45); }
+    .pill.danger { background: rgba(239, 68, 68, 0.18); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.45); }
+
+    .prob-value {
+      font-size: 1.9rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .bar-bg {
+      width: 100%;
+      height: 12px;
+      background: var(--bg);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      margin-bottom: 10px;
+    }
+
+    .bar-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--ok);
+      transition: width 0.35s ease, background-color 0.25s ease;
+    }
+
+    .telemetry-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .model-meta-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .metric-mini {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      min-width: 0;
+    }
+
+    .metric-mini .k { font-size: 0.76rem; color: var(--muted); }
+    .metric-mini .v {
+      font-size: 1.02rem;
+      font-weight: 700;
+      margin-top: 2px;
+      overflow-wrap: anywhere;
+    }
+
+    .disclaimer {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: rgba(245, 158, 11, 0.1);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      color: #fde68a;
+      font-size: 0.84rem;
+    }
+
+    .error-msg {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: rgba(239, 68, 68, 0.15);
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      color: #fecaca;
+      font-size: 0.86rem;
+      display: none;
+    }
+
+    footer {
+      margin-top: 24px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.82rem;
+    }
+    footer a { color: var(--accent); text-decoration: none; }
+    footer a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="title-group">
+        <h1>¿La máquina fallará? — Mantenimiento Predictivo</h1>
+        <p>Modelo ML en FastAPI + Docker · Dataset sintético UCI AI4I 2020</p>
+      </div>
+      <div class="header-actions">
+        <span class="badge" id="health-badge">
+          <span class="dot" id="health-dot"></span>
+          <span id="health-text">Verificando servicio...</span>
+        </span>
+        <a class="nav-link" href="/health" target="_blank">/health</a>
+        <a class="nav-link" href="/model-info" target="_blank">/model-info</a>
+        <a class="nav-link primary" href="/docs" target="_blank">Swagger /docs</a>
+      </div>
+    </header>
+
+    <main class="grid">
+      <section class="card">
+        <h2>Mediciones de la máquina</h2>
+        <p class="card-sub">
+          Ingresa los parámetros operativos o carga un <strong>ejemplo inventado de prueba</strong> para consultar <code>POST /predict</code>.
+        </p>
+
+        <div class="presets">
+          <button type="button" class="preset-btn" onclick="applyPreset('normal')">
+            Ejemplo prueba: Operación normal
+          </button>
+          <button type="button" class="preset-btn" onclick="applyPreset('heat_torque')">
+            Ejemplo prueba: Riesgo térmico/torque
+          </button>
+          <button type="button" class="preset-btn" onclick="applyPreset('wear')">
+            Ejemplo prueba: Desgaste alto
+          </button>
+        </div>
+
+        <form id="predict-form">
+          <div class="form-grid">
+            <div class="field full">
+              <div class="field-top">
+                <label for="type">Tipo de producto (Type)</label>
+                <span class="hint">Calidad: L (Low), M (Medium), H (High)</span>
+              </div>
+              <select id="type" name="type">
+                <option value="L">L — Baja (60% del dataset)</option>
+                <option value="M" selected>M — Media (30% del dataset)</option>
+                <option value="H">H — Alta (10% del dataset)</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <div class="field-top">
+                <label for="air_temperature_k">Temp. del aire [K]</label>
+                <span class="hint">295.3 – 304.5 K</span>
+              </div>
+              <input type="number" id="air_temperature_k" step="0.1" min="250" max="350" value="298.5" required />
+              <input type="range" id="air_temperature_k_range" min="290" max="315" step="0.1" value="298.5" />
+            </div>
+
+            <div class="field">
+              <div class="field-top">
+                <label for="process_temperature_k">Temp. del proceso [K]</label>
+                <span class="hint">305.7 – 313.8 K</span>
+              </div>
+              <input type="number" id="process_temperature_k" step="0.1" min="250" max="400" value="308.9" required />
+              <input type="range" id="process_temperature_k_range" min="300" max="325" step="0.1" value="308.9" />
+            </div>
+
+            <div class="field">
+              <div class="field-top">
+                <label for="rotational_speed_rpm">Velocidad [rpm]</label>
+                <span class="hint">1168 – 2886 rpm</span>
+              </div>
+              <input type="number" id="rotational_speed_rpm" step="1" min="100" max="10000" value="1520" required />
+              <input type="range" id="rotational_speed_rpm_range" min="1000" max="3000" step="10" value="1520" />
+            </div>
+
+            <div class="field">
+              <div class="field-top">
+                <label for="torque_nm">Torque [Nm]</label>
+                <span class="hint">3.8 – 76.6 Nm</span>
+              </div>
+              <input type="number" id="torque_nm" step="0.1" min="0" max="200" value="41.2" required />
+              <input type="range" id="torque_nm_range" min="0" max="90" step="0.5" value="41.2" />
+            </div>
+
+            <div class="field full">
+              <div class="field-top">
+                <label for="tool_wear_min">Desgaste de herramienta [min]</label>
+                <span class="hint">0 – 253 min</span>
+              </div>
+              <input type="number" id="tool_wear_min" step="1" min="0" max="500" value="45" required />
+              <input type="range" id="tool_wear_min_range" min="0" max="260" step="1" value="45" />
+            </div>
+          </div>
+
+          <button class="submit-btn" id="submit-btn" type="submit">Estimar riesgo de falla</button>
+          <div class="error-msg" id="error-msg"></div>
+        </form>
+      </section>
+
+      <section class="card">
+        <h2>Resultado de la predicción</h2>
+        <p class="card-sub">Salida en tiempo real del artefacto <code>models/modelo_falla.pkl</code>.</p>
+
+        <div class="result-box">
+          <div class="result-status">
+            <div>
+              <div class="hint">Clase estimada</div>
+              <div id="result-label" style="font-size: 1.25rem; font-weight: 700; margin-top: 2px;">En espera...</div>
+            </div>
+            <span class="pill ok" id="risk-pill">Riesgo: —</span>
+          </div>
+
+          <div class="hint">Probabilidad estimada de falla</div>
+          <div class="prob-value" id="prob-value">—%</div>
+          <div class="bar-bg">
+            <div class="bar-fill" id="bar-fill"></div>
+          </div>
+
+          <div class="telemetry-grid">
+            <div class="metric-mini">
+              <div class="k">ΔT (Proceso − Aire)</div>
+              <div class="v" id="delta-t">10.4 K</div>
+            </div>
+            <div class="metric-mini">
+              <div class="k">Potencia mecánica aprox.</div>
+              <div class="v" id="power-w">6,558 W</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="result-box" style="margin-bottom: 0;">
+          <div class="hint" style="margin-bottom: 8px; font-weight: 600; color: var(--text);">Información del modelo cargado</div>
+          <div class="model-meta-grid">
+            <div class="metric-mini">
+              <div class="k">Estimador</div>
+              <div class="v" id="meta-estimator" style="font-size: 0.94rem;">Cargando...</div>
+            </div>
+            <div class="metric-mini">
+              <div class="k">Métricas en prueba (clase falla)</div>
+              <div class="v" id="meta-metrics" style="font-size: 0.94rem;">—</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="disclaimer">
+          <strong>Importante:</strong> La probabilidad es una estimación estadística generada sobre un dataset sintético (AI4I 2020), no una certeza ni un diagnóstico técnico real. No reemplaza la inspección de ingeniería.
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      Dataset: Matzka, S. (2020). <em>AI4I 2020 Predictive Maintenance Dataset</em>, UCI Machine Learning Repository. ·
+      <a href="/docs" target="_blank">Documentación OpenAPI (/docs)</a>
+    </footer>
+  </div>
+
+  <script>
+    const numericIds = [
+      "air_temperature_k",
+      "process_temperature_k",
+      "rotational_speed_rpm",
+      "torque_nm",
+      "tool_wear_min",
+    ];
+
+    const presets = {
+      normal: {
+        type: "M",
+        air_temperature_k: 298.5,
+        process_temperature_k: 308.9,
+        rotational_speed_rpm: 1520,
+        torque_nm: 41.2,
+        tool_wear_min: 45,
+      },
+      heat_torque: {
+        type: "L",
+        air_temperature_k: 303.2,
+        process_temperature_k: 310.8,
+        rotational_speed_rpm: 1290,
+        torque_nm: 64.5,
+        tool_wear_min: 215,
+      },
+      wear: {
+        type: "L",
+        air_temperature_k: 300.5,
+        process_temperature_k: 310.2,
+        rotational_speed_rpm: 1380,
+        torque_nm: 54.0,
+        tool_wear_min: 242,
+      },
+    };
+
+    function updateTelemetry() {
+      const air = parseFloat(document.getElementById("air_temperature_k").value) || 0;
+      const proc = parseFloat(document.getElementById("process_temperature_k").value) || 0;
+      const rpm = parseFloat(document.getElementById("rotational_speed_rpm").value) || 0;
+      const torque = parseFloat(document.getElementById("torque_nm").value) || 0;
+
+      const delta = proc - air;
+      const power = torque * (rpm * 2 * Math.PI / 60);
+
+      document.getElementById("delta-t").textContent = `${delta.toFixed(1)} K`;
+      document.getElementById("power-w").textContent = `${Math.round(power).toLocaleString("es-ES")} W`;
+    }
+
+    numericIds.forEach((id) => {
+      const numEl = document.getElementById(id);
+      const rangeEl = document.getElementById(`${id}_range`);
+      numEl.addEventListener("input", () => {
+        rangeEl.value = numEl.value;
+        updateTelemetry();
+      });
+      rangeEl.addEventListener("input", () => {
+        numEl.value = rangeEl.value;
+        updateTelemetry();
+      });
+    });
+
+    function applyPreset(key) {
+      const p = presets[key];
+      if (!p) return;
+      document.getElementById("type").value = p.type;
+      numericIds.forEach((id) => {
+        document.getElementById(id).value = p[id];
+        document.getElementById(`${id}_range`).value = p[id];
+      });
+      updateTelemetry();
+      runPrediction();
+    }
+
+    async function loadHealthAndMeta() {
+      const dot = document.getElementById("health-dot");
+      const text = document.getElementById("health-text");
+      try {
+        const res = await fetch("/health");
+        const data = await res.json();
+        if (res.ok && data.model_loaded) {
+          dot.className = "dot ok";
+          text.textContent = "API activa · Modelo listo";
+        } else {
+          dot.className = "dot err";
+          text.textContent = "Modelo no disponible";
+        }
+      } catch {
+        dot.className = "dot err";
+        text.textContent = "Sin conexión";
+      }
+
+      try {
+        const res = await fetch("/model-info");
+        if (res.ok) {
+          const info = await res.json();
+          document.getElementById("meta-estimator").textContent = info.estimator || "—";
+          const m = info.metrics_test || {};
+          if (m.f1_falla !== undefined && m.recall_falla !== undefined) {
+            document.getElementById("meta-metrics").textContent =
+              `F1 ${(m.f1_falla * 100).toFixed(1)}% · Recall ${(m.recall_falla * 100).toFixed(1)}%`;
+          }
+        }
+      } catch {
+        document.getElementById("meta-estimator").textContent = "No disponible";
+      }
+    }
+
+    async function runPrediction() {
+      const btn = document.getElementById("submit-btn");
+      const errBox = document.getElementById("error-msg");
+      errBox.style.display = "none";
+      btn.disabled = true;
+
+      const payload = {
+        type: document.getElementById("type").value,
+        air_temperature_k: parseFloat(document.getElementById("air_temperature_k").value),
+        process_temperature_k: parseFloat(document.getElementById("process_temperature_k").value),
+        rotational_speed_rpm: parseFloat(document.getElementById("rotational_speed_rpm").value),
+        torque_nm: parseFloat(document.getElementById("torque_nm").value),
+        tool_wear_min: parseFloat(document.getElementById("tool_wear_min").value),
+      };
+
+      try {
+        const res = await fetch("/predict", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data.detail ? JSON.stringify(data.detail) : "Error de validación");
+        }
+
+        const pct = (data.failure_probability * 100).toFixed(2);
+        document.getElementById("result-label").textContent = `${data.prediction} — ${data.label}`;
+        document.getElementById("prob-value").textContent = `${pct}%`;
+
+        const pill = document.getElementById("risk-pill");
+        const bar = document.getElementById("bar-fill");
+        bar.style.width = `${Math.max(2, Math.min(100, data.failure_probability * 100))}%`;
+
+        if (data.risk_level === "Alto") {
+          pill.className = "pill danger";
+          bar.style.backgroundColor = "var(--danger)";
+        } else if (data.risk_level === "Moderado") {
+          pill.className = "pill warn";
+          bar.style.backgroundColor = "var(--warn)";
+        } else {
+          pill.className = "pill ok";
+          bar.style.backgroundColor = "var(--ok)";
+        }
+        pill.textContent = `Riesgo: ${data.risk_level}`;
+      } catch (err) {
+        errBox.textContent = `No se pudo calcular la predicción: ${err.message}`;
+        errBox.style.display = "block";
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    document.getElementById("predict-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      runPrediction();
+    });
+
+    updateTelemetry();
+    loadHealthAndMeta();
+    runPrediction();
+  </script>
+</body>
+</html>
