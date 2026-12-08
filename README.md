@@ -2,7 +2,8 @@
 
 Servicio de Machine Learning end-to-end para estimar si una máquina industrial presenta riesgo de falla a partir de mediciones operativas, empaquetado con **FastAPI**, interfaz **Web interactiva**, **Docker** y listo para desplegar en **Render**.
 
-> **URL pública en Render:** `PENDIENTE_DE_DESPLIEGUE` *(actualizar tras desplegar el Web Service en Render, ej. `https://mantenimiento-predictivo-ai4i.onrender.com`)*
+> **URL pública en Render:** https://modelo-ml-api-web.onrender.com  
+> **Swagger (`/docs`):** https://modelo-ml-api-web.onrender.com/docs · **Salud (`/health`):** https://modelo-ml-api-web.onrender.com/health · **Interfaz Web (`/web`):** https://modelo-ml-api-web.onrender.com/web
 
 ---
 
